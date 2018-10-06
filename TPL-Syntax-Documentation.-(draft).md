@@ -21,7 +21,7 @@ All template parsing starts with an associated list of data, each key becomes to
 
 `{{%VAR_NAME}}` - Inserts the contents of `VAR_NAME` at the location, can be updated after the window opens. \*\***Notice:** This wraps the contents in a `<span>` tag. If you need to use updatable variables in places where html isn't parsed (such as html attributes like `<a href="?action=dothing;id={{%&VAR_NAME}}">do thing</a>`), wrap the entire html tag in update blocks (see below) (eg: `{{%}}<a href="?action=dothing;id={{&VAR_NAME}}">do thing</a>{{/%}}`) 
 
-`{{%}}{{/%}}` - If any variable in the inclosed block gets changed by an update, the entire block is re-parsed. \*Note: This wraps the contents in a `<span>` tag, only use where such tags would be valid html.
+`{{%}}{{/%}}` - If any variable in the enclosed block gets changed by an update, the entire block is re-parsed. \*Note: This wraps the contents in a `<span>` tag, only use where such tags would be valid html.
 
 ## Escaping syntax
 
@@ -49,7 +49,7 @@ Eg: `{{#IFDEF:%NAME}}{{NAME}}{{/IFDEF}}{{#IFNDEF:%NAME}}Person{{/IFNDEF}}</h2>`
 
 ## Looping through lists (for/for each)
 
-`{{#LIST:VAR_NAME}} {{/LIST}}` - A foreach block, The contents are re-parsed for each item in the list. the variables `VAR_NAME-KEY`, `VAR_NAME-VALUE`, and `VAR_NAME-INDEX` are visible to the contents of the block. If VAR_NAME-KEY is itself an associated list, a variable is created for each key that returns the value. See below for more info. (can be updatable, changes of an item, as well as inserts and deletions off the tail only trigger updates of the affected indexes, inserts and deletions in the middle or head of the list cause all items to be reparsed.)
+`{{#LIST:VAR_NAME}} {{/LIST}}` - A foreach block, The contents are re-parsed for each item in the list. the variables `VAR_NAME-KEY`, `VAR_NAME-VALUE`, and `VAR_NAME-INDEX` are visible to the contents of the block. If VAR_NAME-KEY is itself an associated list, a variable is created for each key that returns the value. See below for more info. (can be updatable, changes of an item, as well as inserts and deletions off the tail only trigger updates of the affected indexes, inserts and deletions in the middle or head of the list cause all indexes after the earliest affected index to be reparsed.)
 
 `{{VAR_NAME-KEY}}` - Inside a foreach block, This contains the value of the item the foreach block is currently parsing. (the "key" of an associated key=>value pair). If this is an associated list, the contents become top level variables accessible to the foreach block.
 
