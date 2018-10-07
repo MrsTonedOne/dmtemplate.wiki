@@ -19,7 +19,7 @@ All template parsing starts with an associated list of data that is passed the p
 
 ## List access
 
-{{var_name["key"][5][other_var_name]}} - You can work with lists using roughly the same syntax as in byond. There is no mechanism to escape quotes in key names, you're keys must not require this.
+`{{var_name["key"][5][other_var_name]}}` - You can work with lists using roughly the same syntax as in byond. There is no mechanism to escape quotes in key names, you're keys must not require this.
 
 \*Note: While you can chain list accesses, you can not nest them. (`var_name[other_var_name["somekey"]]` will not parse correctly (behavior undefined))
 
@@ -74,16 +74,14 @@ Full list of supported operators (`!=`, `==`, `>`, `<`, `>=`, `<=`, `&`, `|`) Th
 
 ## Looping through lists (for each)
 
-`{{#foreach var_name index}} {{/foreach}}` - A foreach block, The contents are re-parsed for each item in the list, the list must contain associated lists of variables that become top level variables for the scope of the block. The index arg is optional, if given is the name of a variable that will hold the index of the current item in the list (overriding any variables of the same name). (can be updatable, changes of an item, as well as inserts and deletions off the tail only trigger updates of the affected indexes, inserts and deletions in the middle or head of the list cause all indexes after the earliest affected index to be reparsed.)
+`{{#foreach var_name index}} {{/foreach}}` - A foreach block, The contents are re-parsed for each item in the list, the list must contain associated lists of variables that become top level variables for the scope of the block (overriding any variables with the same name). The `index` arg is optional, if given is the name of a variable that will hold the index of the current item in the list (overriding any variables of the same name).
 
+`{{#foreach var_name index value}} {{/foreach}}` -  A foreach block, The contents are re-parsed for each item in the list. The `index` and `value` arguments are the names of variables you would like to hold the current index and the value (`value = var_name[index]`) inside the block.
 
-`{{#foreach var_name index value}} {{/foreach}}` -  A foreach block, The contents are re-parsed for each item in the list. The index and value arguments are the names of variables you would like to hold the current index and the value (equivalent to var_name[index]) inside the block.
-
-`{{#foreach var_name index value}} {{/foreach}}` -  A foreach block, The contents are re-parsed for each item in the list. The index and value arguments are the names of variables you would like to hold the current index and the value (value = var_name[index]) inside the block.
-
-`{{#foreach var_name index key value}} {{/foreach}}` -  A foreach block, The contents are re-parsed for each item in the list. The index, key, and value arguments are the names of variables you would like to hold the current index, the key at that index (key = var_name[index]) and the value associated with that key (value = var_name[key]) inside the block.
+`{{#foreach var_name index key value}} {{/foreach}}` -  A foreach block, The contents are re-parsed for each item in the list. The `index`, `key`, and `value` arguments are the names of variables you would like to hold the current index, the key at that index (`key = var_name[index]`) and the value associated with that key (`value = var_name[key]`) inside the block.
 
 \*Note: `{{#foreach}}` blocks inherent from `{{#ifnempty}}` blocks, and are only parsed if given a valid non-empty list.
+\*Note: All foreach blocks can be made updatable, changes of an item, as well as inserts and deletions off the tail only trigger updates of the affected indexes, inserts and deletions in the middle or head of the list causes all indexes after the earliest affected index to be reparsed.
 
 Examples:
 
@@ -118,9 +116,3 @@ Examples:
 	<P>You have no new messages.</P>
 {{/ifempty}}
 ```
-
-
-
-
-
-
