@@ -5,72 +5,122 @@ The following is a draft document, current code does not follow the below spec, 
 
 ## Variable access
 
-All template parsing starts with an associated list of data, each key becomes top level variables that contain their value.
+All template parsing starts with an associated list of data that is passed the parser by the caller, each key becomes top level variables that contain their value. eg `list("mode" = "Kill", "target" = "Clowns")` would set the variable `mode` to the string `Kill` and the variable `target` to the string `Clowns`
 
-`{{VAR_NAME}}` - Inserts the contents of `VAR_NAME` at the location. Sanitizing behavior controlled by interface variable (defaults to sanitizing as html)
+**Variable names must start with a letter**, and should not contain whitespace or any of the following characters: (`]`, `,`, `"`, `}`). (they can exist, but you'll find yourself having issues accessing them since there is no properly supported escape syntax)
 
-`{{$VAR_NAME}}` - Inserts the contents of `VAR_NAME` at the location. sanitized as html.
+`{{var_name}}` - Inserts the contents/value of `var_name` at the location. Sanitizing behavior controlled at runtime based on how the parser was invoked (defaults to sanitizing as html)
 
-`{{&VAR_NAME}}` - Inserts the contents of `VAR_NAME` at the location. sanitized as a url.
+`{{$var_name}}` - Inserts the contents of `var_name` at the location. sanitized as html.
 
-`{{*VAR_NAME}}` - Inserts the contents of `VAR_NAME` at the location. html is not sanitized (unsafe, only use if you know the value comes from a trusted or pre-sanitized source, or when you know the output is not going to be parsed by a browser)
+`{{&var_name}}` - Inserts the contents of `var_name` at the location. sanitized as a url.
 
-\*Note: It is not currently possible to directly access the contents of an inner associated list, you must instead place the associated list into a one (or more) item list and use `{{#LIST}}` blocks to access these variables. (See below)
+`{{*var_name}}` - Inserts the contents of `var_name` at the location. html is not sanitized (unsafe, only use if you know the value comes from a trusted or pre-sanitized source, or when you know the output is not going to be parsed by a browser)
+
+## List access
+
+{{var_name["key"][5][other_var_name]}} - You can work with lists using roughly the same syntax as in byond. There is no mechanism to escape quotes in key names, you're keys must not require this.
+
+\*Note: While you can chain list accesses, you can not nest them. (`var_name[other_var_name["somekey"]]` will not parse correctly (behavior undefined))
+
+\*Warning: Leaving brackets unclosed produces undefined behavior.
 
 ## Updating variables.
 
-`{{%VAR_NAME}}` - Inserts the contents of `VAR_NAME` at the location, can be updated after the window opens. \*\***Notice:** This wraps the contents in a `<span>` tag. If you need to use updatable variables in places where html isn't parsed (such as html attributes like `<a href="?action=dothing;id={{%&VAR_NAME}}">do thing</a>`), wrap the entire html tag in update blocks (see below) (eg: `{{%}}<a href="?action=dothing;id={{&VAR_NAME}}">do thing</a>{{/%}}`) 
+It is possible to update the values of an interface after the window has been opened by passing a new associated list of variables to the interface. Only variable accesses marked as updatable or dynamic will be updated on the client's view.
 
-`{{%}}{{/%}}` - If any variable in the enclosed block gets changed by an update, the entire block is re-parsed. \*Note: This wraps the contents in a `<span>` tag, only use where such tags would be valid html.
+`{{%var_name}}` - Inserts the contents of `var_name` at the location, can be updated after the window opens.  
+\*\***Notice:** This wraps the contents in a `<span>` tag. If you need to use updatable variables in places where html isn't parsed (such as html attributes like `<a href="?action=dothing;id={{%&var_name}}">do thing</a>`), wrap the entire html tag in update blocks (see below) (eg: `{{%}}<a href="?action=dothing;id={{&var_name}}">do thing</a>{{/%}}`) 
+
+`{{%}}{{/%}}` - If any variable in the enclosed block gets changed by an update, the entire block is re-parsed. This does not currently work for chained list accesses (such as `var[1][2]`), in such cases all updates will trigger a re-parse of the block. \*Note: This wraps the contents in a `<span>` tag, only use where such tags would be valid html. 
 
 ## Escaping syntax
 
-`{{!VAR_NAME}}` - will be replaced with the string `{{VAR_NAME}}`.
+`{{!var_name}}` - will be replaced with the string `{{var_name}}`.
 
 ## Conditionals
 
-`{{#IFDEF:VAR_NAME}} {{/IFDEF}}` - Parses the contents only if the value is defined, not-null, and not false. (equivalent to doing `if (var_name) dostuff` in byond.) (can be updatable)
+`{{#if var_name}} {{/if}}` - Parses the contents only if the value is defined, not-null, and not false. (equivalent to doing `if (var_name) dostuff` in byond.) (can be updatable)
 
-`{{#IFNDEF:VAR_NAME}} {{/IFNDEF}}` - Parses the contents only if the value is not defined, or null, or false. (equivalent to doing `if (!var_name) dostuff` in byond.) (can be updatable)
+`{{#if! var_name}} {{/if}}` - Does the reverse of the above (can be updatable)
 
-Eg: `{{#IFDEF:%NAME}}{{NAME}}{{/IFDEF}}{{#IFNDEF:%NAME}}Person{{/IFNDEF}}</h2>`
+Eg: `{{#if %name}}{{name}}{{/if}}{{#if %name}}Person{{/ifndef}}</h2>`
 
-`{{#IFEMPTY:VAR_NAME}} {{/IFEMPTY}}` -  Parses the contents if the value is an empty or invalid list. (can be updatable)
+You can also use a limited amount of comparison operators: 
+`{{#if var_name == "string constant"}} {{/if}}`
+`{{#if var_name == 0.12}} {{/if}}`
+`{{#if var_name >= 0.12}} {{/if}}`
+`{{#if var_name < 0.12}} {{/if}}`
+`{{#if var_name["key"][1] != ""}} {{/if}}`
+`{{#if var_name &  other_var}} {{/if}}`
 
-`{{#IFNEMPTY:VAR_NAME}} {{/IFNEMPTY}}` -  Parses the contents only if the value is a valid non-empty list. (can be updatable)
+Full list of supported operators (`!=`, `==`, `>`, `<`, `>=`, `<=`, `&`, `|`) They have roughly the same meaning as in byond.
 
-\*Note: noticeably missing is else and elseif, These will come in a later release.
+\*Note: white space between operators, keywords, and variables/contents matter. `{{#ifvar_name<0.12}}` will fail to parse
 
-\*Note: the `{{/}}` token does not currently parse the contents after the `/` character, meaning nothing keeps an `{{/IFNDEF}}` from closing a `{{#IFDEF}}` if the coder made a mistake. Unclosed conditionals trigger an error.
+`{{#ifempty var_name}} {{/ifempty}}` -  Parses the contents if the value is an empty or invalid list. (can be updatable)
+
+`{{#ifnempty var_name}} {{/ifnempty}}` -  Parses the contents only if the value is a valid non-empty list. (can be updatable)
+
+`{{#if ...}}...{{#else ...}}the thing{{/if]}` - does the thing if the previous check failed, can include another check. (can be updatable)
+
+`{{#switch varname}} {{#case "value"}} {{/case}} {{case "value"}} {{/case}} {{default}}{{/default}} {{/switch}}` - Switch statements, all values must be constant strings or numbers, as a jump table is generated. (can be updatable)
+
+\*Note: the `{{/}}` token does not parse the contents after the `/` character, meaning nothing keeps an `{{/ifempty}}` from closing an `{{#if}}` if the coder made a mistake. Unclosed conditionals however do trigger an error.
 
 ## Comments
 
-`{{#IFDEF}}Comments here{{/IFDEF}}` - The conditional tokens do not require a variable be passed to them, allowing you to use if defs as a way of inserting comments in your template that are not output to the end user.
+`{{#if}}Comments here{{/if}}` - The conditional tokens do not require any args to be passed to them, allowing you to use blank ifs as a way of inserting comments in your template that are not output to the end user.
 
-## Looping through lists (for/for each)
+## Looping through lists (for each)
 
-`{{#LIST:VAR_NAME}} {{/LIST}}` - A foreach block, The contents are re-parsed for each item in the list. the variables `VAR_NAME-KEY`, `VAR_NAME-VALUE`, and `VAR_NAME-INDEX` are visible to the contents of the block. If VAR_NAME-KEY is itself an associated list, a variable is created for each key that returns the value. See below for more info. (can be updatable, changes of an item, as well as inserts and deletions off the tail only trigger updates of the affected indexes, inserts and deletions in the middle or head of the list cause all indexes after the earliest affected index to be reparsed.)
+`{{#foreach var_name index}} {{/foreach}}` - A foreach block, The contents are re-parsed for each item in the list, the list must contain associated lists of variables that become top level variables for the scope of the block. The index arg is optional, if given is the name of a variable that will hold the index of the current item in the list (overriding any variables of the same name). (can be updatable, changes of an item, as well as inserts and deletions off the tail only trigger updates of the affected indexes, inserts and deletions in the middle or head of the list cause all indexes after the earliest affected index to be reparsed.)
 
-`{{VAR_NAME-KEY}}` - Inside a foreach block, This contains the value of the item the foreach block is currently parsing. (the "key" of an associated key=>value pair). If this is an associated list, the contents become top level variables accessible to the foreach block.
 
-`{{VAR_NAME-VALUE}}` - Inside a foreach block, if the key (see above) is not a number, this contains the associated value (if any). For performance reasons this value is not generated (or accessed) if nothing inside the block accesses it.
+`{{#foreach var_name index value}} {{/foreach}}` -  A foreach block, The contents are re-parsed for each item in the list. The index and value arguments are the names of variables you would like to hold the current index and the value (equivalent to var_name[index]) inside the block.
 
-`{{VAR_NAME-INDEX}}` - Inside a foreach block, This evaluates to the index of the item the foreach block is currently parsing.
+`{{#foreach var_name index value}} {{/foreach}}` -  A foreach block, The contents are re-parsed for each item in the list. The index and value arguments are the names of variables you would like to hold the current index and the value (value = var_name[index]) inside the block.
 
-\*Note: `{{#LIST}}` blocks inherent from `{{#IFNEMPTY}}` blocks, and are only parsed if given a valid non-empty list.
+`{{#foreach var_name index key value}} {{/foreach}}` -  A foreach block, The contents are re-parsed for each item in the list. The index, key, and value arguments are the names of variables you would like to hold the current index, the key at that index (key = var_name[index]) and the value associated with that key (value = var_name[key]) inside the block.
 
-Example:
+\*Note: `{{#foreach}}` blocks inherent from `{{#ifnempty}}` blocks, and are only parsed if given a valid non-empty list.
+
+Examples:
+
+### Explicit form
 ```html
-{{#IFNEMPTY:MESSAGES}}
-	<P>You have new messages</P>
-	{{#LIST:MESSAGES}}
-		<P><b>Message</b> #{{!MESSAGES-INDEX}}</P>
-		<P><b>From:</b> {{!AUTHOR}}</P>
-		<P><b>Contents:</b> {{!MESSAGE}}</P>
+{{#ifnempty message}}
+	<P>You have new messages!</P>
+	{{#foreach messages index message}}
+		<P><b>Message</b> #{{index}}</P>
+		<P><b>From:</b> {{message["author"]}}</P>
+		<P><b>Contents:</b> {{message["text"]}}</P>
 		<br>
-	{{/LIST}}
-{{/IFNEMPTY}}
-{{!#IFEMPTY:MESSAGES}}
-	<P>You have no new messages</P>
-{{/IFEMPTY}}
+	{{/foreach}}
+{{/ifnempty}}
+{{!#ifempty messages}}
+	<P>You have no new messages.</P>
+{{/ifempty}}
 ```
+
+### Implicit form
+```html
+{{#ifnempty message}}
+	<P>You have new messages!</P>
+	{{#foreach messages index}}
+		<P><b>Message</b> #{{index}}</P>
+		<P><b>From:</b> {{author}}</P>
+		<P><b>Contents:</b> {{text}}</P>
+		<br>
+	{{/foreach}}
+{{/ifnempty}}
+{{!#ifempty messages}}
+	<P>You have no new messages.</P>
+{{/ifempty}}
+```
+
+
+
+
+
+
