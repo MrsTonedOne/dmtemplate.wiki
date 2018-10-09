@@ -21,9 +21,7 @@ All template parsing starts with an associated list of data that is passed the p
 
 `{{var_name["key"][5][other_var_name]}}` - You can work with lists using roughly the same syntax as in byond. There is no mechanism to escape quotes in key names, you're keys must not require this.
 
-\*Note: While you can chain list accesses, you can not nest them. (`var_name[other_var_name["somekey"]]` will not parse correctly (behavior undefined))
-
-\*Warning: Leaving brackets unclosed produces undefined behavior.
+\*~~Note: While you can chain list accesses, you can not nest them. (`var_name[other_var_name["somekey"]]` will not parse correctly (behavior undefined))~~ **Supported**
 
 ## Updating variables.
 
@@ -60,9 +58,9 @@ Full list of supported operators (`!=`, `==`, `>`, `<`, `>=`, `<=`, `&`, `|`) Th
 
 `{{#ifempty var_name}} {{/ifempty}}` -  Parses the contents if the value is an empty or invalid list. (can be updatable)
 
-`{{#ifnempty var_name}} {{/ifnempty}}` -  Parses the contents only if the value is a valid non-empty list. (can be updatable)
+`{{#ifempty! var_name}} {{/ifnempty}}` -  Does the reverse of the above (can be updatable)
 
-`{{#if ...}}...{{#else ...}}the thing{{/if]}` - does the thing if the previous check failed, can include another check. (can be updatable)
+`{{#if ...}}...{{#else ...}}the thing{{/if]}` - Does the thing if the previous check failed, can include another check. (can be updatable)
 
 `{{#switch varname}} {{#case "value"}} {{/case}} {{case "value"}} {{/case}} {{default}}{{/default}} {{/switch}}` - Switch statements, all values must be constant strings or numbers, as a jump table is generated. (can be updatable)
 
