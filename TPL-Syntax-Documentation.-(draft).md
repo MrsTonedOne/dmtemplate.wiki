@@ -53,7 +53,11 @@ You can also use a limited amount of comparison operators:
 `{{#if var_name["key"][1] != ""}} {{/if}}`  
 `{{#if var_name &  other_var}} {{/if}}`  
 
-Full list of supported operators (`!=`, `==`, `>`, `<`, `>=`, `<=`, `&`, `|`) They have roughly the same meaning as in byond.
+Standard operators (`!=`, `==`, `>`, `<`, `>=`, `<=`, `&`, `|`, `in`) They have the same meaning as in byond.
+
+Non-standard operators:
+
+`list` `contains` `string` - like `in` but with the arguments reversed. (see note 2 below for why)
 
 \*Note: White space between operators, keywords, and variables/constants matter. `{{#ifvar_name<0.12}}` will fail to parse
 
@@ -75,7 +79,7 @@ Full list of supported operators (`!=`, `==`, `>`, `<`, `>=`, `<=`, `&`, `|`) Th
 
 ## Looping through lists (for each)
 
-`{{#foreach var_name index}} {{/foreach}}` - A foreach block, The contents are re-parsed for each item in the list, the list must contain associated lists of variables that become top level variables for the scope of the block (overriding any variables with the same name). The `index` arg is optional, if given is the name of a variable that will hold the index of the current item in the list (overriding any variables of the same name).
+`{{#foreach var_name index}} {{/foreach}}` - A foreach block, The contents are re-parsed for each item in the list, the list must contain associated lists of variables that become top level variables for the scope of the block (overriding any variables with the same name). The `index` arg is optional, if given it is the name of a variable that will hold the index of the current item in the list (overriding any variables of the same name).
 
 `{{#foreach var_name index value}} {{/foreach}}` -  A foreach block, The contents are re-parsed for each item in the list. The `index` and `value` arguments are the names of variables you would like to hold the current index and the value (`value = var_name[index]`) inside the block.
 
