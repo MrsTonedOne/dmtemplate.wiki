@@ -64,7 +64,7 @@ You can also use a limited amount of comparison operators, but you can not nest 
 `{{#if var_name["key"][1] != ""}} {{/if}}`  
 `{{#if var_name &  other_var}} {{/if}}`  
 
-Standard operators (`!=`, `==`, `>`, `<`, `>=`, `<=`, `&`, `|`, `%`, `^`, `in`, `~=`, `!~`) They have the same meaning as in byond.
+Standard operators (`!=`, `==`, `>`, `<`, `>=`, `<=`, `&`, `|`, `%`, `^`, `in`, `~=`, `~!`) They have the same meaning as in byond.
 
 Non-standard operators:
 
