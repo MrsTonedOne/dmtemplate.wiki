@@ -57,7 +57,7 @@ Full list of supported operators (`!=`, `==`, `>`, `<`, `>=`, `<=`, `&`, `|`) Th
 
 \*Note: White space between operators, keywords, and variables/constants matter. `{{#ifvar_name<0.12}}` will fail to parse
 
-\*Note: Because there is no way to escape quotes, if the final arg to an `#if` is a string, double quote characters in the middle of the string are treated as part of the string, and only the final double quote one is respected.
+\*Note: Because there is no way to escape double quotes `"`, if the final arg to an `#if` is a string, double quote characters in the middle of the string are treated as part of the string, and only the final double quote is respected.
 
 `{{#ifempty var_name}} {{/ifempty}}` -  Parses the contents if the value is an empty or invalid list. (can be updatable)
 
