@@ -45,6 +45,7 @@ It is possible to update the values of an interface after the window has been op
 Eg: `{{#if %name}}{{name}}{{/if}}{{#if %name}}Person{{/ifndef}}</h2>`
 
 You can also use a limited amount of comparison operators: 
+
 `{{#if var_name == "string constant"}} {{/if}}`  
 `{{#if var_name == 0.12}} {{/if}}`  
 `{{#if var_name >= 0.12}} {{/if}}`  
