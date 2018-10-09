@@ -96,9 +96,9 @@ Non-standard operators:
 
 `{{#foreach var_name index key value}} {{/foreach}}` -  A foreach block (Explicit form), The contents are re-parsed for each item in the list. The `index`, `key`, and `value` arguments are the names of variables you would like to hold the current index, the key at that index (`key = var_name[index]`) and the value associated with that key (`value = var_name[key]`) inside the block.
 
-\*Note: `{{#foreach}}` blocks inherent from `{{#ifnempty}}` blocks, and are only parsed if given a valid non-empty list.
+\*Note: `{{#foreach}}` blocks inherent from `{{#ifempty!}}` blocks, and are only computed if given a valid non-empty list.
 
-\*Note: All foreach blocks can be made updatable, changes of an item, as well as inserts and deletions off the tail only trigger updates of the affected indexes, inserts and deletions in the middle or head of the list causes all indexes after the earliest affected index to be reparsed.
+\*Note: All foreach blocks can be made updatable, changes of an item in the list, as well as inserts and deletions off the tail only trigger updates of the affected indexes, inserts and deletions in the middle or head of the list causes all indexes after the earliest affected index to be reparsed.
 
 Examples:
 
