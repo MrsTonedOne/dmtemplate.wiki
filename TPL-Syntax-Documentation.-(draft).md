@@ -86,7 +86,7 @@ Examples:
 
 ### Explicit form
 ```html
-{{#ifnempty message}}
+{{#ifempty! message}}
 	<P>You have new messages!</P>
 	{{#foreach messages index message}}
 		<P><b>Message</b> #{{index}}</P>
@@ -94,15 +94,15 @@ Examples:
 		<P><b>Contents:</b> {{message["text"]}}</P>
 		<br>
 	{{/foreach}}
-{{/ifnempty}}
-{{!#ifempty messages}}
+{{/ifempty!}}
+{{#ifempty messages}}
 	<P>You have no new messages.</P>
 {{/ifempty}}
 ```
 
 ### Implicit form
 ```html
-{{#ifnempty message}}
+{{#ifempty! message}}
 	<P>You have new messages!</P>
 	{{#foreach messages index}}
 		<P><b>Message</b> #{{index}}</P>
@@ -110,8 +110,8 @@ Examples:
 		<P><b>Contents:</b> {{text}}</P>
 		<br>
 	{{/foreach}}
-{{/ifnempty}}
-{{!#ifempty messages}}
+{{/ifnempty!}}
+{{#ifempty messages}}
 	<P>You have no new messages.</P>
 {{/ifempty}}
 ```
