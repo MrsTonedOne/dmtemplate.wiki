@@ -65,7 +65,7 @@ Full list of supported operators (`!=`, `==`, `>`, `<`, `>=`, `<=`, `&`, `|`) Th
 
 `{{#if ...}}...{{#else ...}}the thing{{/if]}` - Does the thing if the previous check failed, can include another check. (can be updatable)
 
-`{{#switch varname}} {{#case "value"}} {{/case}} {{case "value"}} {{/case}} {{default}}{{/default}} {{/switch}}` - Switch statements, all values must be constant strings or numbers, as a jump table is generated. (can be updatable)
+`{{#switch varname}} {{#case "value"}} {{/case}} {{case "value"}} {{/case}} {{default}}{{/default}} {{/switch}}` - Switch statements, all values must be constant strings or numbers, as a hashtable is generated. (can be updatable).
 
 \*Note: the `{{/}}` token does not parse the contents after the `/` character, meaning nothing keeps an `{{/ifempty}}` from closing an `{{#if}}` if the coder made a mistake. Unclosed conditionals however do trigger an error.
 
