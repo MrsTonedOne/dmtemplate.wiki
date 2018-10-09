@@ -23,6 +23,16 @@ All template parsing starts with an associated list of data that is passed the p
 
 \*~~Note: While you can chain list accesses, you can not nest them. (`var_name[other_var_name["somekey"]]` will not parse correctly (behavior undefined))~~ **Supported**
 
+## Constants
+
+The following constants are supported for places that expect them:
+
+`TRUE`  
+`FALSE`  
+`null`  
+
+They have the same meaning as in byond.
+
 ## Updating variables.
 
 It is possible to update the values of an interface after the window has been opened by passing a new associated list of variables to the interface. Only variable accesses marked as updatable or dynamic will be updated on the client's view.
@@ -54,7 +64,7 @@ You can also use a limited amount of comparison operators, but you can not nest 
 `{{#if var_name["key"][1] != ""}} {{/if}}`  
 `{{#if var_name &  other_var}} {{/if}}`  
 
-Standard operators (`!=`, `==`, `>`, `<`, `>=`, `<=`, `&`, `|`, `%`, `^`, `in`) They have the same meaning as in byond.
+Standard operators (`!=`, `==`, `>`, `<`, `>=`, `<=`, `&`, `|`, `%`, `^`, `in`, `~=`, `!~`) They have the same meaning as in byond.
 
 Non-standard operators:
 
@@ -70,9 +80,9 @@ Non-standard operators:
 
 `{{#if ...}}...{{#else ...}}the thing{{/if]}` - Does the thing if the previous check failed, can include another check. (can be updatable)
 
-`{{#switch varname}} {{#case "value"}} {{/case}} {{case "value"}} {{/case}} {{default}}{{/default}} {{/switch}}` - Switch statements, all values must be constant strings or numbers, as a hashtable is generated. (can be updatable).
+`{{#switch varname}} {{#case "value"}} {{/case}} {{case "value"}} {{/case}} {{default}}{{/default}} {{/switch}}` - Switch statements. All values must be constant strings or numbers, as a hashtable is generated. (can be updatable) (does not fall through).
 
-\*Note: the `{{/}}` token does not parse the contents after the `/` character, meaning nothing keeps an `{{/ifempty}}` from closing an `{{#if}}` if the coder made a mistake. Unclosed conditionals however do trigger an error.
+\*Note: the `{{/}}` token does not parse the contents after the `/` character, meaning nothing keeps an `{{/ifempty}}` from closing an `{{#if}}` if the coder made a mistake. Unclosed or Unmatched conditionals however do trigger an error.
 
 ## Comments
 
@@ -80,13 +90,14 @@ Non-standard operators:
 
 ## Looping through lists (for each)
 
-`{{#foreach var_name index}} {{/foreach}}` - A foreach block, The contents are re-parsed for each item in the list, the list must contain associated lists of variables that become top level variables for the scope of the block (overriding any variables with the same name). The `index` arg is optional, if given it is the name of a variable that will hold the index of the current item in the list (overriding any variables of the same name).
+`{{#foreach var_name index}} {{/foreach}}` - A foreach block (Implicit form), The contents are re-parsed for each item in the list, the list must contain associated lists of variables that become top level variables for the scope of the block (overriding any variables with the same name). The `index` arg is optional, if given it is the name of a variable that will hold the index of the current item in the list (overriding any variables of the same name).
 
-`{{#foreach var_name index value}} {{/foreach}}` -  A foreach block, The contents are re-parsed for each item in the list. The `index` and `value` arguments are the names of variables you would like to hold the current index and the value (`value = var_name[index]`) inside the block.
+`{{#foreach var_name index value}} {{/foreach}}` -  A foreach block (Explicit form), The contents are re-parsed for each item in the list. The `index` and `value` arguments are the names of variables you would like to hold the current index and the value (`value = var_name[index]`) inside the block.
 
-`{{#foreach var_name index key value}} {{/foreach}}` -  A foreach block, The contents are re-parsed for each item in the list. The `index`, `key`, and `value` arguments are the names of variables you would like to hold the current index, the key at that index (`key = var_name[index]`) and the value associated with that key (`value = var_name[key]`) inside the block.
+`{{#foreach var_name index key value}} {{/foreach}}` -  A foreach block (Explicit form), The contents are re-parsed for each item in the list. The `index`, `key`, and `value` arguments are the names of variables you would like to hold the current index, the key at that index (`key = var_name[index]`) and the value associated with that key (`value = var_name[key]`) inside the block.
 
 \*Note: `{{#foreach}}` blocks inherent from `{{#ifnempty}}` blocks, and are only parsed if given a valid non-empty list.
+
 \*Note: All foreach blocks can be made updatable, changes of an item, as well as inserts and deletions off the tail only trigger updates of the affected indexes, inserts and deletions in the middle or head of the list causes all indexes after the earliest affected index to be reparsed.
 
 Examples:
