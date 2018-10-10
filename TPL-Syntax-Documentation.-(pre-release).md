@@ -1,7 +1,7 @@
 # DmTemplate .tpl Syntax Documentation
 
 ## **_Notice_**: Pre-release document
-The following is a pre-release document, the below spec was tested against code and confirmed to work properly, but said code has not been released yet. The syntax is subject to change or expansion.
+The following is a pre-release document, the below spec is starting to finalize and was briefly tested against code and *seems* to work properly, but said code has not been released yet, and may require further modifications to finalize. The syntax is subject to change or expansion.
 
 ## Variable access
 
