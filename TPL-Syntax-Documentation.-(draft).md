@@ -7,7 +7,7 @@ The following is a draft document, current code does not follow the below spec, 
 
 All template parsing starts with an associated list of data that is passed the parser by the caller, each key becomes top level variables that contain their value. eg `list("mode" = "Kill", "target" = "Clowns")` would set the variable `mode` to the string `Kill` and the variable `target` to the string `Clowns`
 
-**Variable names must start with a letter**, and should not contain whitespace or any of the following characters: (`]`, `,`, `"`, `}`). (they can exist, but you'll find yourself having issues accessing them since there is no properly supported escape syntax)
+**Variable names must not start with a number or any character that byond could confuse with a number part** (`.`, `-`, `+`), and should not contain whitespace or any of the following characters: (`]`, `,`, `"`, `}`). (they can exist, but you'll find yourself having issues accessing them since there is no properly supported escape syntax)
 
 `{{var_name}}` - Inserts the contents/value of `var_name` at the location. Sanitizing behavior controlled at runtime based on how the parser was invoked (defaults to sanitizing as html)
 
@@ -76,7 +76,7 @@ Non-standard operators:
 
 `{{#ifempty var_name}} {{/ifempty}}` -  Parses the contents if the value is an empty or invalid list. (can be updatable)
 
-`{{#ifempty! var_name}} {{/ifnempty}}` -  Does the reverse of the above (can be updatable)
+`{{#ifempty! var_name}} {{/ifempty}}` -  Does the reverse of the above (can be updatable)
 
 `{{#if ...}}...{{#else ...}}the thing{{/if]}` - Does the thing if the previous check failed, can include another check. (can be updatable)
 
@@ -107,13 +107,18 @@ Examples:
 {{#ifempty! message}}
 	<P>You have new messages!</P>
 	{{#foreach messages index message}}
+		{{#if index % 2}}
+			<span class="message-odd">
+		{{else}}
+			<span class="message-even">
+		{{/if}}
 		<P><b>Message</b> #{{index}}</P>
 		<P><b>From:</b> {{message["author"]}}</P>
 		<P><b>Contents:</b> {{message["text"]}}</P>
 		<br>
+		</span>
 	{{/foreach}}
-{{/ifempty!}}
-{{#ifempty messages}}
+{{else}}
 	<P>You have no new messages.</P>
 {{/ifempty}}
 ```
@@ -123,13 +128,18 @@ Examples:
 {{#ifempty! message}}
 	<P>You have new messages!</P>
 	{{#foreach messages index}}
+		{{#if index % 2}}
+			<span class="message-odd">
+		{{else}}
+			<span class="message-even">
+		{{/if}}
 		<P><b>Message</b> #{{index}}</P>
 		<P><b>From:</b> {{author}}</P>
 		<P><b>Contents:</b> {{text}}</P>
+		</span>
 		<br>
 	{{/foreach}}
-{{/ifnempty!}}
-{{#ifempty messages}}
+{{else}}}
 	<P>You have no new messages.</P>
 {{/ifempty}}
 ```
