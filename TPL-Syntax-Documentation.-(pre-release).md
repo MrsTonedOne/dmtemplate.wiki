@@ -9,7 +9,7 @@ The Misou branch has the code for this.
 
 All template parsing starts with an associated list of data that is passed the parser by the caller, each key becomes top level variables that contain their value. eg `list("mode" = "Kill", "target" = "Clowns")` would set the variable `mode` to the string `Kill` and the variable `target` to the string `Clowns`
 
-**Variable names must not start with a number or any character that byond could confuse with a number part** (`.`, `-`, `+`), and should not contain whitespace or any of the following characters: (`]`, `,`, `"`, `}`). (they can exist, but you'll find yourself having issues accessing them since there is no properly supported escape syntax)
+**Variable names must not start with a number or any character that byond could confuse with a number part** (`.`, `-`, `+`), and should not contain whitespace or any of the following characters: (`]`, `,`, `"`, `}`). 
 
 `{{var_name}}` - Inserts the contents/value of `var_name` at the location. Sanitizing behavior controlled at runtime based on how the parser was invoked (defaults to sanitizing as html)
 
@@ -21,9 +21,17 @@ All template parsing starts with an associated list of data that is passed the p
 
 ## List access
 
-`{{var_name["key"][5][other_var_name]}}` - You can work with lists using roughly the same syntax as in byond. There is no mechanism to escape quotes in key names, you're keys must not require this.
+`{{var_name["key"][5][other_var_name]}}` - You can work with lists using roughly the same syntax as in byond.
 
-\*~~Note: While you can chain list accesses, you can not nest them. (`var_name[other_var_name["somekey"]]` will not parse correctly (behavior undefined))~~ **Supported**
+## Updating variables.
+
+It is possible to update the values of an interface after the window has been opened by passing a new associated list of variables to the interface. Only variable accesses marked as updatable or dynamic will be updated on the client's view.
+
+`{{%var_name}}` - Inserts the contents of `var_name` at the location, can be updated after the window opens.  
+\*\***Notice:** This wraps the contents in a `<span>` tag. If you need to use updatable variables in places where html isn't parsed (such as html attributes like `<a href="?action=dothing;id={{%&var_name}}">do thing</a>`), wrap the entire html tag in update blocks (see below) (eg: `{{%}}<a href="?action=dothing;id={{&var_name}}">do thing</a>{{/%}}`) 
+
+`{{%}}{{/%}}` - If any variable in the enclosed block gets changed by an update, the entire block is re-parsed. This does not currently work for chained list accesses (such as `var[1][2]`), in such cases all updates will trigger a re-parse of the block. \*Note: This wraps the contents in a `<span>` tag, only use where such tags would be valid html. 
+
 
 ## Constants
 
@@ -35,14 +43,13 @@ The following constants are supported for places that expect them:
 
 They have the same meaning as in byond.
 
-## Updating variables.
+## Strings
 
-It is possible to update the values of an interface after the window has been opened by passing a new associated list of variables to the interface. Only variable accesses marked as updatable or dynamic will be updated on the client's view.
+Any place that expects a variable can take a string inside quotes. 
 
-`{{%var_name}}` - Inserts the contents of `var_name` at the location, can be updated after the window opens.  
-\*\***Notice:** This wraps the contents in a `<span>` tag. If you need to use updatable variables in places where html isn't parsed (such as html attributes like `<a href="?action=dothing;id={{%&var_name}}">do thing</a>`), wrap the entire html tag in update blocks (see below) (eg: `{{%}}<a href="?action=dothing;id={{&var_name}}">do thing</a>{{/%}}`) 
+Strings can contain embedded variable accesses using `[]`.
 
-`{{%}}{{/%}}` - If any variable in the enclosed block gets changed by an update, the entire block is re-parsed. This does not currently work for chained list accesses (such as `var[1][2]`), in such cases all updates will trigger a re-parse of the block. \*Note: This wraps the contents in a `<span>` tag, only use where such tags would be valid html. 
+Within strings the `\` character can be used to escape syntax. The `\n` sequence is also supported. 
 
 ## Escaping syntax
 
@@ -70,11 +77,11 @@ Standard operators (`!=`, `==`, `>`, `<`, `>=`, `<=`, `&`, `|`, `%`, `^`, `in`, 
 
 Non-standard operators:
 
-`list` `contains` `string` - like `in` but with the arguments reversed. (see note 2 below for why)
+`list` `contains` `string` - like `in` but with the arguments reversed.
 
 \*Note: White space between operators, keywords, and variables/constants matter. `{{#ifvar_name<0.12}}` will fail to parse
 
-\*Note: Because there is no way to escape double quotes `"`, if the final arg to an `#if` is a string, double quote characters in the middle of the string are treated as part of the string, and only the final double quote is respected.
+\*~~Note: Because there is no way to escape double quotes `"`, if the final arg to an `#if` is a string, double quote characters in the middle of the string are treated as part of the string, and only the final double quote is respected.~~ No longer needed.
 
 `{{#ifempty var_name}} {{/ifempty}}` -  Parses the contents if the value is an empty or invalid list. (can be updatable)
 
