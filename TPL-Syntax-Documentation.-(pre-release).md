@@ -8,7 +8,7 @@ The Misou branch has the code for this.
 ## Introduction
 
 .tpl templates files contain literal html interspersed with dynamically computed tokens.  
-Tokens are contained within double curly brackets `{{`/`}}`  
+Tokens are contained within double curly brackets `{{``}}`  
 Some tokens take arguments. These are seperated by whitespace, with quotes being used to enclose multiple words into one argument.  
 Some tokens take html blocks as an argument, they will read and parse the html between the token and a closing token `{{/}}`  
 
