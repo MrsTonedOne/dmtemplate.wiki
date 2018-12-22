@@ -5,11 +5,22 @@ The following is a pre-release document, the below spec is starting to finalize 
 
 The Misou branch has the code for this.
 
+## Introduction
+
+.tpl templates files contain literal html interspersed with dynamically computed tokens.  
+Tokens are contained within double curly brackets `{{`/`}}`  
+Some tokens take arguments. These are seperated by whitespace, with quotes being used to enclose multiple words into one argument.  
+Some tokens take html blocks as an argument, they will read and parse the html between the token and a closing token `{{/}}`  
+
 ## Variable access
 
-All template parsing starts with an associated list of data that is passed the parser by the caller, each key becomes top level variables that contain their value. eg `list("mode" = "Kill", "target" = "Clowns")` would set the variable `mode` to the string `Kill` and the variable `target` to the string `Clowns`
+The most basic token type simply accesses dynamic data. (all other tokens start with some signifying special character.)
 
-**Variable names must not start with a number or any character that byond could confuse with a number part** (`.`, `-`, `+`), and should not contain whitespace or any of the following characters: (`]`, `,`, `"`, `}`). 
+All template parsing starts with an associated list of data that is passed the parser by the caller, each key becomes top level variables that contain their value. eg `list("mode" = "Kill", "target" = "Clowns")` would set the variable `mode` to the string `Kill` and the variable `target` to the string `Clowns`.  
+
+**Variable names must not start with a number or any character that byond could confuse with a number part** (`.`, `-`, `+`), as well as any of the special characters used to signify other tokens or sanitizing behavior (`$`, `*`, `&`, `!`, `#`, `/`, `%`). and should not contain whitespace or any of the following characters: (`\`, `]`, `,`, `"`, `}`).  
+
+
 
 `{{var_name}}` - Inserts the contents/value of `var_name` at the location. Sanitizing behavior controlled at runtime based on how the parser was invoked (defaults to sanitizing as html)
 
@@ -17,29 +28,29 @@ All template parsing starts with an associated list of data that is passed the p
 
 `{{&var_name}}` - Inserts the contents of `var_name` at the location. sanitized as a url.
 
-`{{*var_name}}` - Inserts the contents of `var_name` at the location. html is not sanitized (unsafe, only use if you know the value comes from a trusted or pre-sanitized source, or when you know the output is not going to be parsed by a browser)
+`{{*var_name}}` - Inserts the contents of `var_name` at the location. Is not sanitized (unsafe, only use if you know the value comes from a trusted or pre-sanitized source, or when you know the output is not going to be parsed by a browser)
 
-## List access
+### List access
 
 `{{var_name["key"][5][other_var_name]}}` - You can work with lists using roughly the same syntax as in byond.
 
-## Updating variables.
+### Updating variables.
 
 It is possible to update the values of an interface after the window has been opened by passing a new associated list of variables to the interface. Only variable accesses marked as updatable or dynamic will be updated on the client's view.
 
 `{{%var_name}}` - Inserts the contents of `var_name` at the location, can be updated after the window opens.  
 \*\***Notice:** This wraps the contents in a `<span>` tag. If you need to use updatable variables in places where html isn't parsed (such as html attributes like `<a href="?action=dothing;id={{%&var_name}}">do thing</a>`), wrap the entire html tag in update blocks (see below) (eg: `{{%}}<a href="?action=dothing;id={{&var_name}}">do thing</a>{{/%}}`) 
 
-`{{%}}{{/%}}` - If any variable in the enclosed block gets changed by an update, the entire block is re-parsed. This does not currently work for chained list accesses (such as `var[1][2]`), in such cases all updates will trigger a re-parse of the block. \*Note: This wraps the contents in a `<span>` tag, only use where such tags would be valid html. 
+`{{%}}{{/%}}` - On updates, the entire block is re-parsed. \*Note: This wraps the contents in a `<span>` tag, only use where such tags would be valid html. 
 
 
 ## Constants
 
-The following constants are supported for places that expect them:
+The following constants are supported for places that expect variables:
 
-`TRUE`  
-`FALSE`  
-`null`  
+`TRUE` = `1`  
+`FALSE` = `0`  
+`null` = `null`  
 
 They have the same meaning as in byond.
 
@@ -53,7 +64,9 @@ Within strings the `\` character can be used to escape syntax. The `\n` sequence
 
 ## Escaping syntax
 
-`{{!var_name}}` - will be replaced with the string `{{var_name}}`.
+`{{"{{"}}` - If you need to use double curly opening brackets within the template html without it being treated as a token start, you can place them inside a token that outputs a string.
+
+`{{!#if blah}}` - For convenience, Starting a valid token with `!` will cause it to be treated as an html string containing the token sans the `!`. ie:  `{{#if blah}}`.
 
 ## Conditionals
 
@@ -61,7 +74,7 @@ Within strings the `\` character can be used to escape syntax. The `\n` sequence
 
 `{{#if! var_name}} {{/if}}` - Does the reverse of the above (can be updatable)
 
-Eg: `{{#if %name}}{{name}}{{/if}}{{#if %name}}Person{{/ifndef}}</h2>`
+Eg: `{{#if %name}}{{name}}{{/if}}{{#if! %name}}Person{{/if}}</h2>`
 
 You can also use a limited amount of comparison operators, but you can not nest or chain them:  
 `{{#if` `right` `operator` `left}}`
@@ -77,11 +90,9 @@ Standard operators (`!=`, `==`, `>`, `<`, `>=`, `<=`, `&`, `|`, `%`, `^`, `in`, 
 
 Non-standard operators:
 
-`list` `contains` `string` - like `in` but with the arguments reversed.
+`list` `contains` `string` - Like `in` but with the arguments reversed.
 
 \*Note: White space between operators, keywords, and variables/constants matter. `{{#ifvar_name<0.12}}` will fail to parse
-
-\*~~Note: Because there is no way to escape double quotes `"`, if the final arg to an `#if` is a string, double quote characters in the middle of the string are treated as part of the string, and only the final double quote is respected.~~ No longer needed.
 
 `{{#ifempty var_name}} {{/ifempty}}` -  Parses the contents if the value is an empty or invalid list. (can be updatable)
 
@@ -151,4 +162,20 @@ Examples:
 {{else}}}
 	<P>You have no new messages.</P>
 {{/ifempty}}
+```
+
+## Quirks
+
+Because of how switch statements process numbers, the following two case statements are equal and would generate a duplicate case statement error
+
+```
+{{#case 5}}{{/case}}
+{{#case "{{CASE_NUMBER \"5\"}}"}}{{/case}}
+```
+
+The following however are not considered equal:
+
+```
+{{#case 5}}{{/case}}
+{{#case "5"}}{{/case}}
 ```
