@@ -7,18 +7,15 @@ The following is a pre-release document, the below spec is starting to finalize 
 
 ## Introduction
 
-.tpl templates files contain literal html interspersed with dynamically computed tokens.  
+.tpl templates files contain literal text interspersed with dynamically computed tokens.  
 Tokens are contained within double curly brackets `{{` `}}`  
 Some tokens take arguments. These are seperated by whitespace, with quotes being used to enclose multiple words into one argument.
+
+All template parsing starts with an associated list of data that is passed the parser by the caller, each key becomes top level variables that contain their value. eg `list("mode" = "Kill", "target" = "Clowns")` would set the variable `mode` to the string `Kill` and the variable `target` to the string `Clowns` within the template.
 
 ## Variable access
 
 The most basic token type simply accesses dynamic data. (all other tokens start with some signifying special character.)
-
-All template parsing starts with an associated list of data that is passed the parser by the caller, each key becomes top level variables that contain their value. eg `list("mode" = "Kill", "target" = "Clowns")` would set the variable `mode` to the string `Kill` and the variable `target` to the string `Clowns` while parsing the template.  
-
-**Variable names must not start with a number or any character that byond could confuse with a number part** (`.`, `-`, `+`), nor can they start with any of the special characters used to signify other tokens or sanitizing behavior (`*`, `&`, `!`, `#`, `/`, `\`). and should not contain whitespace or any of the following characters: (`\`, `]`, `,`, `"`, `}`).  
-
 
 
 `{{var_name}}` - Inserts the contents/value of `var_name` at the location. Sanitizing behavior controlled at runtime based on how the parser was invoked (defaults to no sanitizing)
@@ -30,6 +27,8 @@ All template parsing starts with an associated list of data that is passed the p
 `{{\var_name}}` - Inserts the contents of `var_name` at the location. **roughly** sanitized for use in sdql2 **(not safe for untrusted user input)**. (To remember, think of `\` from url escape sequences)
 
 `{{*var_name}}` - Inserts the contents of `var_name` at the location. Is not sanitized
+
+**Variable names must not start with a number or any character that byond could confuse with a number part** (`.`, `-`, `+`), nor can they start with any of the special characters used to signify other tokens or sanitizing behavior (`*`, `&`, `!`, `#`, `/`, `\`). and should not contain whitespace or any of the following characters: (`\`, `]`, `,`, `"`, `}`).
 
 ### List access
 
