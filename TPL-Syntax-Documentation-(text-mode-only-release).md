@@ -92,7 +92,7 @@ Non-standard operators:
 
 `{{#switch varname}} {{#case "value"}} {{/case}} {{case "value"}} {{/case}} {{default}}{{/default}} {{/switch}}` - Switch statements. All values must be constant strings or numbers, as a hashtable is generated. (does not fall through).
 
-\*Note: the `{{/}}` token does not parse the contents after the `/` character, meaning nothing keeps an `{{/ifempty}}` from closing an `{{#if}}` if the coder made a mistake. Unclosed or Unmatched conditionals however do trigger an error.
+\*Note: the `{{/}}` token does not parse the contents after the `/` character, meaning nothing keeps an `{{/case}}` from closing an `{{#if}}` if the coder made a mistake. Unclosed or Unmatched conditionals however do trigger an error.
 
 ## Comments
 
